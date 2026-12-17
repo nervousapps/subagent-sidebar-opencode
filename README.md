@@ -39,7 +39,7 @@ Opening a row opens a panel with keyboard superpowers:
 Add the plugin directly from GitHub — **no npm publish needed**:
 
 ```bash
-opencode plugin add 'github:yourname/subagent-sidebar-opencode#main'
+opencode plugin add 'github:nervousapps/subagent-sidebar-opencode#develop'
 ```
 
 OpenCode installs it into your profile (added to `cli.json` under `plugins`) and it works with any server you connect to.
@@ -47,7 +47,7 @@ OpenCode installs it into your profile (added to `cli.json` under `plugins`) and
 Pin a specific version with a tag:
 
 ```bash
-opencode plugin add 'github:yourname/subagent-sidebar-opencode@v1.0.0'
+opencode plugin add 'github:nervousapps/subagent-sidebar-opencode@v1.0.0'
 ```
 
 Verify it's loaded:
