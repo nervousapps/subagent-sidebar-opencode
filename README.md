@@ -50,11 +50,13 @@ Pin a specific version with a tag:
 opencode plugin add 'https://github.com/nervousapps/subagent-sidebar-opencode.git#v1.0.0'
 ```
 
-Verify it's loaded:
+Verify it's registered:
 
 ```bash
 opencode plugin list
 ```
+
+For this TUI-only plugin the ID column shows `-` (the plugin ID is declared in the TUI part and only exists inside the running TUI), and the version column shows the resolved Git commit. The real confirmation is the **"Running subagents"** sidebar appearing in OpenCode's TUI after a restart.
 
 ## 🆔 Plugin identity
 
