@@ -5,8 +5,20 @@
   "exports": {
     "./tui": "./tui.tsx"
   },
-  "dependencies": {
-    "@opencode/plugin/tui": "latest",
-    "solid-js": "^1.9.12"
+  "engines": {
+    "node": ">=26.4.0"
+  },
+  "scripts": {
+    "test": "node scripts/test-required.mjs"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.5.0",
+    "@opentui/solid": ">=0.5.0",
+    "solid-js": ">=1.9.0"
+  },
+  "devDependencies": {
+    "@opentui/core": "0.5.11",
+    "@opentui/solid": "0.5.11",
+    "solid-js": "1.9.12"
   }
 }
