@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a0a14"/>
+      <stop offset="100%" stop-color="#141428"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  
+  <!-- Subagent-style boxes with spinners (centered vertically) -->
+  <!-- Box 0 (blue) - top -->
+  <rect x="64" y="48" width="384" height="56" fill="#0f0f1a" stroke="#60a5fa" stroke-width="2.5"/>
+  <text x="84" y="84" font-family="monospace" font-size="24" fill="#60a5fa">⠋</text>
+  
+  <!-- Box 1 (teal) -->
+  <rect x="64" y="120" width="384" height="56" fill="#0f0f1a" stroke="#5eead4" stroke-width="2.5"/>
+  <text x="84" y="156" font-family="monospace" font-size="24" fill="#5eead4">⠋</text>
+  
+  <!-- Box 2 (purple) -->
+  <rect x="64" y="192" width="384" height="56" fill="#0f0f1a" stroke="#c4b5fd" stroke-width="2.5"/>
+  <text x="84" y="228" font-family="monospace" font-size="24" fill="#c4b5fd">⠋</text>
+  
+  <!-- Box 3 (pink) -->
+  <rect x="64" y="264" width="384" height="56" fill="#0f0f1a" stroke="#f9a8d4" stroke-width="2.5"/>
+  <text x="84" y="300" font-family="monospace" font-size="24" fill="#f9a8d4">⠋</text>
+  
+  <!-- Box 4 (amber) -->
+  <rect x="64" y="336" width="384" height="56" fill="#0f0f1a" stroke="#fcd34d" stroke-width="2.5"/>
+  <text x="84" y="372" font-family="monospace" font-size="24" fill="#fcd34d">⠋</text>
+  
+  <!-- Box 5 (orange) - bottom -->
+  <rect x="64" y="408" width="384" height="56" fill="#0f0f1a" stroke="#fb923c" stroke-width="2.5"/>
+  <text x="84" y="444" font-family="monospace" font-size="24" fill="#fb923c">⠋</text>
+  
+  <!-- Main title text tilted upward to the right, centered and overlapping boxes, larger -->
+  <g transform="translate(256, 200) rotate(-15)">
+    <text x="0" y="0" font-family="system-ui, -apple-system, sans-serif" font-size="72" font-weight="bold" fill="#5eead4" text-anchor="middle" filter="url(#glow)">Opencode</text>
+    <text x="0" y="80" font-family="system-ui, -apple-system, sans-serif" font-size="72" font-weight="bold" fill="#c4b5fd" text-anchor="middle" filter="url(#glow)">subagent</text>
+    <text x="0" y="160" font-family="system-ui, -apple-system, sans-serif" font-size="72" font-weight="bold" fill="#f9a8d4" text-anchor="middle" filter="url(#glow)">sidebar</text>
+  </g>
+</svg>

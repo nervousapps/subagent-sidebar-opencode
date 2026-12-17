@@ -1,0 +1,12 @@
+{
+  "name": "subagent-sidebar-opencode",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    "./tui": "./tui.tsx"
+  },
+  "dependencies": {
+    "@opencode/plugin/tui": "latest",
+    "solid-js": "^1.9.12"
+  }
+}
