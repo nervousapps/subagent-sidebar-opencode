@@ -15,12 +15,14 @@ A standalone, privately installed OpenCode v2 **TUI plugin** that adds a "Runnin
 ## ✨ What it does
 
 The plugin adds the subagent list in two places:
+
 1. **Native sidebar** — appears in OpenCode's built-in sidebar
 2. **Subagents view** — add a sidebar in OpenCode's dedicated subagents panel
 
 Both views show **only running related sessions** — the furthest reachable ancestor of your selected session, plus its active descendants and siblings. **The sidebar in subagents panel can be reduced in size for convenience.**
 
 Each row shows:
+
 - A **spinner** (⠋) indicating the session is active
 - The **agent name** and **session title** (e.g., "general: Analog/CV subsystem review")
 - A **pastel border color** unique to each session

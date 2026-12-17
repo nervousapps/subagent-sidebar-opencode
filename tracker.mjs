@@ -1,17 +1,35 @@
 const EVENTS = [
-  "session.created", "session.deleted", "session.renamed",
-  "session.execution.started", "session.execution.succeeded",
-  "session.execution.failed", "session.execution.interrupted", "server.connected",
+  "session.created",
+  "session.deleted",
+  "session.renamed",
+  "session.execution.started",
+  "session.execution.succeeded",
+  "session.execution.failed",
+  "session.execution.interrupted",
+  "server.connected",
 ];
 
-const record = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+const record = (value) =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 const validID = (value) => typeof value === "string" && value.length > 0;
-const clean = (value) => typeof value === "string"
-  ? value.replace(/[\u0000-\u001f\u007f-\u009f]/g, " ").replace(/\s+/gu, " ").trim()
-  : "";
-const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const clean = (value) =>
+  typeof value === "string"
+    ? value
+        .replace(/[\u0000-\u001f\u007f-\u009f]/g, " ")
+        .replace(/\s+/gu, " ")
+        .trim()
+    : "";
+const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-export function createTracker({ client, subscribe, publish, schedule = setTimeout, cancel = clearTimeout, intervalMs = 5000, deadlineMs = 3000 }) {
+export function createTracker({
+  client,
+  subscribe,
+  publish,
+  schedule = setTimeout,
+  cancel = clearTimeout,
+  intervalMs = 5000,
+  deadlineMs = 3000,
+}) {
   let disposed = false;
   let selected;
   let generation = 0;
@@ -31,12 +49,25 @@ export function createTracker({ client, subscribe, publish, schedule = setTimeou
   function pump() {
     while (!disposed && running < 8 && queue.length) {
       const item = queue.shift();
-      if (item.signal.aborted) { item.resolve(undefined); continue; }
+      if (item.signal.aborted) {
+        item.resolve(undefined);
+        continue;
+      }
       running++;
-      Promise.resolve().then(() => disposed || item.signal.aborted ? undefined
-        : client.session.get({ sessionID: item.sessionID }, { signal: item.signal }))
+      Promise.resolve()
+        .then(() =>
+          disposed || item.signal.aborted
+            ? undefined
+            : client.session.get(
+                { sessionID: item.sessionID },
+                { signal: item.signal },
+              ),
+        )
         .then(item.resolve, () => item.resolve(undefined))
-        .finally(() => { running--; pump(); });
+        .finally(() => {
+          running--;
+          pump();
+        });
     }
   }
   function discardQueued(signal) {
@@ -95,7 +126,9 @@ export function createTracker({ client, subscribe, publish, schedule = setTimeou
     const captured = generation;
     const controller = new AbortController();
     let invalidate;
-    const invalidated = new Promise((resolve) => { invalidate = () => resolve("invalidated"); });
+    const invalidated = new Promise((resolve) => {
+      invalidate = () => resolve("invalidated");
+    });
     const current = { controller, invalidate };
     round = current;
     let snapshotValid = false;
@@ -113,18 +146,31 @@ export function createTracker({ client, subscribe, publish, schedule = setTimeou
 
     const work = (async () => {
       try {
-        const active = await client.session.active({ signal: controller.signal });
+        const active = await client.session.active({
+          signal: controller.signal,
+        });
         if (controller.signal.aborted) return;
-        if (!record(active) || !Reflect.ownKeys(active).every((key) =>
-          validID(key) && record(active[key]) && active[key].type === "running")) return;
+        if (
+          !record(active) ||
+          !Reflect.ownKeys(active).every(
+            (key) =>
+              validID(key) &&
+              record(active[key]) &&
+              active[key].type === "running",
+          )
+        )
+          return;
         snapshotValid = true;
         const memo = new Map();
         function get(sessionID) {
           if (!memo.has(sessionID)) {
-            memo.set(sessionID, new Promise((resolve) => {
-              queue.push({ sessionID, resolve, signal: controller.signal });
-              pump();
-            }));
+            memo.set(
+              sessionID,
+              new Promise((resolve) => {
+                queue.push({ sessionID, resolve, signal: controller.signal });
+                pump();
+              }),
+            );
           }
           return memo.get(sessionID);
         }
@@ -134,10 +180,16 @@ export function createTracker({ client, subscribe, publish, schedule = setTimeou
           while (true) {
             const value = await get(cursor);
             if (controller.signal.aborted) return;
-            if (!record(value) || value.id !== cursor) { incomplete = true; break; }
+            if (!record(value) || value.id !== cursor) {
+              incomplete = true;
+              break;
+            }
             const parent = value.parentID;
             if (parent === undefined) break;
-            if (!validID(parent) || visited.has(parent)) { incomplete = true; break; }
+            if (!validID(parent) || visited.has(parent)) {
+              incomplete = true;
+              break;
+            }
             visited.add(parent);
             anchor = parent;
             cursor = parent;
@@ -146,47 +198,79 @@ export function createTracker({ client, subscribe, publish, schedule = setTimeou
           incomplete = true;
         }
         if (controller.signal.aborted) return;
-        const candidates = Object.getOwnPropertyNames(active).filter((key) => key !== anchor);
-        await Promise.all(candidates.map(async (candidate) => {
-          try {
-            const visited = new Set();
-            let cursor = candidate;
-            let first;
-            while (!controller.signal.aborted) {
-              if (visited.has(cursor)) { incomplete = true; return; }
-              visited.add(cursor);
-              const value = await get(cursor);
-              if (controller.signal.aborted) return;
-              if (!record(value) || value.id !== cursor) { incomplete = true; return; }
-              if (!first) first = value;
-              const parent = value.parentID;
-              if (parent === undefined) return;
-              if (!validID(parent)) { incomplete = true; return; }
-              if (parent === anchor) {
-                rows.push({ id: candidate, agent: clean(first.agent), title: clean(first.title) });
-                return;
+        const candidates = Object.getOwnPropertyNames(active).filter(
+          (key) => key !== anchor,
+        );
+        await Promise.all(
+          candidates.map(async (candidate) => {
+            try {
+              const visited = new Set();
+              let cursor = candidate;
+              let first;
+              while (!controller.signal.aborted) {
+                if (visited.has(cursor)) {
+                  incomplete = true;
+                  return;
+                }
+                visited.add(cursor);
+                const value = await get(cursor);
+                if (controller.signal.aborted) return;
+                if (!record(value) || value.id !== cursor) {
+                  incomplete = true;
+                  return;
+                }
+                if (!first) first = value;
+                const parent = value.parentID;
+                if (parent === undefined) return;
+                if (!validID(parent)) {
+                  incomplete = true;
+                  return;
+                }
+                if (parent === anchor) {
+                  rows.push({
+                    id: candidate,
+                    agent: clean(first.agent),
+                    title: clean(first.title),
+                  });
+                  return;
+                }
+                cursor = parent;
               }
-              cursor = parent;
+            } catch {
+              incomplete = true;
             }
-          } catch {
-            incomplete = true;
-          }
-        }));
+          }),
+        );
       } catch {
         if (snapshotValid) incomplete = true;
       }
     })();
 
-    const outcome = await Promise.race([work.then(() => "done"), invalidated, deadline]);
+    const outcome = await Promise.race([
+      work.then(() => "done"),
+      invalidated,
+      deadline,
+    ]);
     if (!disposed) clearDeadline(current);
     if (round === current) round = undefined;
-    if (disposed || captured !== generation || selected !== id || outcome === "invalidated") return;
+    if (
+      disposed ||
+      captured !== generation ||
+      selected !== id ||
+      outcome === "invalidated"
+    )
+      return;
     if (outcome === "deadline") incomplete = true;
     clearExpiry();
     if (!snapshotValid) {
       emit({ kind: "unavailable", rows: [] });
     } else {
-      rows.sort((a, b) => compare(a.agent, b.agent) || compare(a.title, b.title) || compare(a.id, b.id));
+      rows.sort(
+        (a, b) =>
+          compare(a.agent, b.agent) ||
+          compare(a.title, b.title) ||
+          compare(a.id, b.id),
+      );
       expired = false;
       expiryTimer = schedule(() => {
         expiryTimer = undefined;
@@ -201,22 +285,30 @@ export function createTracker({ client, subscribe, publish, schedule = setTimeou
       nextTimer = schedule(() => {
         nextTimer = undefined;
         if (expired) emit({ kind: "loading", rows: [] });
-        if (disposed || generation !== captured || selected === id) return;
+        if (disposed || generation !== captured || selected !== id) return;
         void reconcile();
       }, intervalMs);
     }
   }
 
-  const unsubscribers = EVENTS.map((type) => subscribe(type, () => invalidate("event")));
+  const unsubscribers = EVENTS.map((type) =>
+    subscribe(type, () => invalidate("event")),
+  );
   return {
     setSession(sessionID) {
       if (disposed) return;
       const next = validID(sessionID) ? sessionID : undefined;
       if (next !== undefined && next === selected) return;
-      const soft = next !== undefined && displayed && !expired
-        && (next === displayed.anchor || displayed.ids.has(next));
+      const soft =
+        next !== undefined &&
+        displayed &&
+        !expired &&
+        (next === displayed.anchor || displayed.ids.has(next));
       selected = next;
-      if (!soft) { invalidate(); return; }
+      if (!soft) {
+        invalidate();
+        return;
+      }
       const captured = ++generation;
       clearNext();
       invalidateRound();

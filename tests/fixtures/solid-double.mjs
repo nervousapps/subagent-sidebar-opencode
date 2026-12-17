@@ -25,29 +25,49 @@ export function createSolidDoubles() {
     },
     createSignal(initial) {
       let value = initial;
-      return [() => value, (next) => {
-        const updated = typeof next === "function" ? next(value) : next;
-        if (!Object.is(value, updated)) revision++;
-        return value = updated;
-      }];
+      return [
+        () => value,
+        (next) => {
+          const updated = typeof next === "function" ? next(value) : next;
+          if (!Object.is(value, updated)) revision++;
+          return (value = updated);
+        },
+      ];
     },
-    createEffect(fn) { effects.push({ fn, cleanups: [] }); },
-    untrack(fn) { return fn(); },
-    batch(fn) { return fn(); },
+    createEffect(fn) {
+      effects.push({ fn, cleanups: [] });
+    },
+    untrack(fn) {
+      return fn();
+    },
+    batch(fn) {
+      return fn();
+    },
     onCleanup(fn) {
-      (currentRowCleanups || (currentEffect ? currentEffect.cleanups : rootCleanups)).push(fn);
+      (
+        currentRowCleanups ||
+        (currentEffect ? currentEffect.cleanups : rootCleanups)
+      ).push(fn);
     },
     runRow(callback, row) {
       const cleanups = [];
       currentRowCleanups = cleanups;
-      try { return { box: callback(row), cleanups }; } finally { currentRowCleanups = undefined; }
+      try {
+        return { box: callback(row), cleanups };
+      } finally {
+        currentRowCleanups = undefined;
+      }
     },
     runEffect(index) {
       const effect = effects[index];
       if (!effect) throw new Error("missing effect " + index);
       for (const cleanup of effect.cleanups.splice(0).reverse()) cleanup();
       currentEffect = effect;
-      try { effect.fn(); } finally { currentEffect = undefined; }
+      try {
+        effect.fn();
+      } finally {
+        currentEffect = undefined;
+      }
     },
     disposeRoot() {
       for (const effect of effects) {
@@ -81,6 +101,10 @@ ${extraExports}`;
 }
 
 export function replaceOnce(source, expected, replacement) {
-  assert.equal(source.split(expected).length - 1, 1, `expected exactly one occurrence of: ${expected}`);
+  assert.equal(
+    source.split(expected).length - 1,
+    1,
+    `expected exactly one occurrence of: ${expected}`,
+  );
   return source.replace(expected, replacement);
 }
